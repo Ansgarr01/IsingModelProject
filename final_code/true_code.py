@@ -44,13 +44,16 @@ def main():
     # ------------------------------------------
     # ADD cutoff value (\delta) to J_est
     # ------------------------------------------
-    J_delta = cutoff_func(J_est, delta = 1e-3)
+    J_delta, neighbours = cutoff_func(J_est, neighbours, delta = 1e-3)
 
     # ------------------------------------------
     # Call category function. Input: Neighbours or level?
     # ------------------------------------------
     K = estimate_n_categories(J_delta, max_categories=10)
-    categories, B, error, J_fitted = optimize_categories(J_delta, n_categories = K, neighbour_pairs=neighbours)
+    n_categories = 2
+    if K != n_categories:
+        print(f'We have different expected to estimated categories.\n{n_categories} expected and {K} estimated.')
+    best_categories, best_J_category, best_error, J_fitted = optimize_categories(N, J_delta, n_categories=2, neighbourhood=neighbours)
 
 if __name__ == "__main__":
     main()
