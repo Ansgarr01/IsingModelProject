@@ -52,7 +52,7 @@ def main():
     # 1.2. get number of optimization variables
     # -----------------------------
     n_J = len(neighbours)
-    theta0 = np.zeros(n_h + n_J*(n_J -1)//2)
+    theta0 = np.zeros(n_h + n_J)
     
     # -----------------------------
     # 2. Run optimization of PLD  with L-BFGS and use cutoff_delta on the optimized parameters
