@@ -80,7 +80,7 @@ def cost_func(theta, n_h, N, spin, neighbour_pairs,lambda_J, lambda_h):
     return loss, gradient
 
 def cutoff_func(J, delta=1e-3):
-    J_delta = np.zeros_like(J)
+    # J_delta = np.zeros_like(J)
     N = len(J)
     L = int(np.sqrt(N))
     for i in range(1, L):
@@ -88,4 +88,7 @@ def cutoff_func(J, delta=1e-3):
             if J[i, j] < delta:
                 J[i, j] = 0
                 J[j, i] = 0
+                ## remove this coupling pair?
+                # neighbourhood = np.delete(neighbourhood, np.where(neighbourhood == [i,j] ),0)
+                
     return J
