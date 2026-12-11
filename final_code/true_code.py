@@ -7,9 +7,6 @@ from get_neighbour_indices import neighbour_indices
 from inverse_model import unpack_parameters, cost_func, cutoff_func
 from find_category import estimate_n_categories, optimize_categories
 
-def fix(values, M, N):
-    return values.reshape(M,N)
-
 def read_spin_config(filename, dtype=int):
     """
     Reads file based on file name and returns:
@@ -28,8 +25,10 @@ def read_spin_config(filename, dtype=int):
     values = np.array(values)
 
     M, N = values.shape
-    M, N = 4000, 24*24
-    values = fix(values, 4000, 24*24)
+    # def fix(values, M, N):
+    #     return values.reshape(M,N)
+    # M, N = 4000, 24*24
+    # values = fix(values, 4000, 24*24)
     return values, M, N
 
 
