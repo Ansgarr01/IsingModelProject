@@ -29,7 +29,7 @@ def neighbours(level):
 # 2. Indices of neighbours
 # --------------------------------------------------
 
-def neighbour_indices(N, level=None, periodic_bc=False):
+def neighbour_indices(N, level=None, periodic_bc=True, Dim = [False, False]):
     """
     Calculate all allowed coupling pairs in an L x L lattice.
 
@@ -39,6 +39,7 @@ def neighbour_indices(N, level=None, periodic_bc=False):
     Each pair (i, j) represents one independent coupling.
     Only pairs with i < j are included.
     periodic_bc: True/False. Decides if I use periodic BC or not 
+    Dim is the 2D rid dimensions. Expected input: [row_length, column_length]
     """
 
     # All-to-all interactions if level in None
@@ -47,40 +48,52 @@ def neighbour_indices(N, level=None, periodic_bc=False):
             list(zip(*np.triu_indices(N, k=1))),
             dtype=int
         )
-    
-    L = int(np.sqrt(N))
+
+    if not Dim[0]:
+        L1 = int(np.sqrt(N)) 
+        L2=L1
+        if L1*L1 != N:
+            raise ValueError('We are not working with a symmetrical 2D grid!')
+    else:
+        L1 = Dim[0]
+        L2 = Dim[1]
+        if L1*L2 != N:
+            raise ValueError('Wrong dimensions for 2D grid!')
     offsets = neighbours(level)
 
     neighbour_pairs = set()
-    for row in range(L):
-        for col in range(L):
+    for row in range(L1):
+        for col in range(L2):
 
-            i = row * L + col
+            i = row * L1 + col
 
             for dr, dc in offsets:
 
                 new_row = row + dr
                 new_col = col + dc
 
-                # Ignore positions outside the lattice if non periodic BC
-                if not (periodic_bc or (0 <= new_row < L and 0 <= new_col < L)):
+                if periodic_bc:
+                    new_row %= L1
+                    new_col %= L2
+                elif not (0 <= new_row < L1 and 0 <= new_col < L2):
                     continue
 
-                j = new_row * L + new_col
+                # # Ignore positions outside the lattice if non periodic BC
+                # if not (periodic_bc or (0 <= new_row < L1 and 0 <= new_col < L2)):
+                #     continue
+                
+                j = new_row * L1 + new_col
 
                 # Corrects positions outside the lattice to the right and down.
-                if new_col < 0:
-                    j += L
-                elif new_col >= L: ## if not (0 <= new_col < L):
-                    j -= L
-                if new_row >= L: ## previously: if not 0 <= new_row < L:
-                    j -= N
+                # if new_col < 0:
+                #     j += L2
+                # elif new_col >= L2: ## if not (0 <= new_col < L):
+                #     j -= L2
+                # if new_row >= L1: ## previously: if not 0 <= new_row < L:
+                #     j -= N
                 # Store each pair only once
                 pair = (min(i, j), max(i, j))
 
                 neighbour_pairs.add(pair)
 
     return np.array(sorted(neighbour_pairs), dtype=int).reshape(-1, 2)
-
-# a = neighbour_indices(5*5, 1, True)
-# print(a)
